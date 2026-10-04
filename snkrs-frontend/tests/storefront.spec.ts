@@ -127,6 +127,7 @@ test('corrupted or unavailable storage does not break browsing', async ({ page }
 
 test('comparison cap, empty state, unknown product and reset confirmation', async ({ page }) => {
   await page.goto('/#/shop');
+  await expect(page.locator('.product-card')).toHaveCount(16);
   for (const card of (await page.locator('.product-card').all()).slice(0, 4))
     await card.getByRole('button', { name: /^Compare/ }).click();
   await expect(page.locator('.compare-tray')).toContainText('(3/3)');
