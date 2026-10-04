@@ -41,9 +41,9 @@ export function Home() {
           <div className="hero-tag">
             <span>IN THE SPOTLIGHT</span>
             <strong>
-              THE ONE
+              COURT
               <br />
-              THAT STARTED IT.
+              ROYALTY.
             </strong>
             <ArrowUpRight />
           </div>

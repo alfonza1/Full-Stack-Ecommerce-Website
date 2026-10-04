@@ -2028,7 +2028,7 @@ details a {
     height: 580px;
   }
   .hero-shoe {
-    height: 490px;
+    height: 430px;
   }
   .hero-watermark {
     font-size: 470px;
@@ -2059,8 +2059,8 @@ details a {
     height: 480px;
   }
   .hero-shoe {
-    height: 350px;
-    top: 83px;
+    height: 325px;
+    top: 45px;
   }
   .hero h1 {
     font-size: 80px;
@@ -2185,10 +2185,10 @@ details a {
     height: 430px;
   }
   .hero-shoe {
-    height: 300px;
-    top: 100px;
-    left: -4%;
-    width: 108%;
+    height: 275px;
+    top: 60px;
+    left: 0;
+    width: 96%;
   }
   .hero-watermark {
     font-size: 260px;
