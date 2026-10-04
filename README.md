@@ -6,7 +6,7 @@ A sneaker-store portfolio built around a complete shopping experience and a priv
 
 **React 18 · TypeScript · Vite · Transformers.js · Web Workers · Vitest · Playwright**
 
-[Live demo](https://alfonza-snkrs.web.app) · [Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
+[Live demo](https://snkrs-alfonzadev.web.app) · [Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
 
 The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime.
 
@@ -156,7 +156,7 @@ Remove-Item Env:SNKRS_LIVE_AI
 
 ### Firebase Hosting
 
-The Firebase project and Hosting site are **`alfonza-snkrs`**. The public site is [alfonza-snkrs.web.app](https://alfonza-snkrs.web.app). Only the frontend build is uploaded; the repository, Java backend, tests, and source files are not published by Hosting.
+The Firebase project and Hosting site are **`snkrs-alfonzadev`**, owned by **`alfonzadev@gmail.com`**. The public site is [snkrs-alfonzadev.web.app](https://snkrs-alfonzadev.web.app). Only the frontend build is uploaded; the repository, Java backend, tests, and source files are not published by Hosting.
 
 From the repository root, with Firebase CLI installed and signed into an account that has project access:
 
@@ -164,7 +164,7 @@ From the repository root, with Firebase CLI installed and signed into an account
 npm ci
 npm run typecheck
 npm test
-firebase deploy --only hosting --project alfonza-snkrs
+firebase deploy --only hosting --project snkrs-alfonzadev --account alfonzadev@gmail.com
 ```
 
 The Hosting predeploy hook builds fresh output automatically. `firebase.json` pins the site, serves `snkrs-frontend/dist`, revalidates the entry HTML, and caches content-hashed assets for one year. Catalog photos use a one-day cache. Hash routes need no rewrite, and missing files return real 404 responses.
@@ -174,12 +174,12 @@ This is classic **Firebase Hosting**, with no App Hosting, Cloud Functions, data
 Run the existing browser checks against a deployment:
 
 ```powershell
-$env:SNKRS_BASE_URL = 'https://alfonza-snkrs.web.app'
-npm run test:e2e -- --workers=1
+$env:SNKRS_BASE_URL = 'https://snkrs-alfonzadev.web.app'
+npx playwright test --config snkrs-frontend/playwright.config.ts --workers=1
 Remove-Item Env:SNKRS_BASE_URL
 ```
 
-These tests only change their isolated browser's demo data. A single worker keeps live-site traffic and simultaneous model downloads modest. Set `SNKRS_LIVE_AI=1` as documented above to include the model-download checks. For a rollback, use the Hosting release history in the [Firebase console](https://console.firebase.google.com/project/alfonza-snkrs/hosting).
+These tests only change their isolated browser's demo data. A single worker keeps live-site traffic and simultaneous model downloads modest. Set `SNKRS_LIVE_AI=1` as documented above to include the model-download checks. For a rollback, use the Hosting release history in the [Firebase console](https://console.firebase.google.com/project/snkrs-alfonzadev/hosting).
 
 ### Other static hosts
 
