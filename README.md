@@ -2,6 +2,12 @@
 
 A sneaker-store portfolio built around a complete shopping experience and a private, optional AI stylist. **No database, backend, account, API key, or paid service is required.**
 
+![SNKRS storefront with an Air Jordan Chicago feature, product navigation, and the local shopping assistant](docs/screenshots/storefront.jpg)
+
+**React 18 · TypeScript · Vite · Transformers.js · Web Workers · Vitest · Playwright**
+
+[Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
+
 The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime.
 
 ## Run it
@@ -36,6 +42,33 @@ The production site is written to `snkrs-frontend/dist`. Stop the development se
 - **Accessible UI:** native modal focus trapping, Escape dismissal, restored trigger focus, keyboard controls, status announcements, reduced-motion support, and responsive layouts.
 
 All checkout interactions are simulated. No name, address, card, payment, email, or real purchase is collected. Sample orders remain in this browser.
+
+### A two-minute reviewer walkthrough
+
+1. **Find a pair:** open Shop all, set a budget and size, then copy the URL. Reopening it preserves the filters.
+2. **Build a shortlist:** save a favorite and compare two or three sneakers. Reload to see browser persistence.
+3. **Complete an order:** choose an available size, add it to the bag, apply `ROTATION10`, and complete the simulated checkout. Download the receipt from order history.
+4. **Try constrained recommendations:** ask **Ask SNKRS** for “white sneakers under $125, size 9.” Follow up with a different budget. Enable the optional on-device mode to compare semantic matching.
+5. **Inspect the boundaries:** request an impossible budget, open a second tab, or disable model downloads. The UI explains no matches, synchronizes saved state, and falls back to local matching.
+
+![The sneaker catalog with brand, price, silhouette, and size filters beside white-background product photography](docs/screenshots/catalog.jpg)
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  Catalog[Bundled JSON + product photos] --> UI[React storefront]
+  UI --> Store[Validated shared state]
+  Store <--> Storage[Browser localStorage]
+  UI --> Rules[Shopping constraints]
+  Rules --> Local[Immediate catalog matching]
+  Rules --> Worker[Optional embedding Web Worker]
+  Worker --> Results[Catalog-grounded recommendations]
+  Local --> Results
+  Results --> UI
+```
+
+The browser handles discovery, shopping state, and demo orders. Optional AI adds semantic ranking to the same catalog; it has no authority to change prices, stock, or checkout totals. A static host serves the build, and model/runtime hosts are contacted only when the visitor enables AI.
 
 ## The assistant: useful AI without a bill
 
@@ -90,6 +123,8 @@ Change demo pricing, sizes, tags and product copy in `catalog.json`. Prices are 
 
 ## Validation
 
+The automated suite includes **9 domain tests** and **16 desktop/mobile browser checks**, plus an opt-in live-model test for each viewport. Coverage includes integer-cent totals, storage recovery, complete checkout, keyboard/modal behavior, and automated accessibility scans. See the [CI workflow](.github/workflows/ci.yml) and [GitHub Actions results](https://github.com/alfonza1/Full-Stack-Ecommerce-Website/actions/workflows/ci.yml).
+
 ```powershell
 npm run typecheck
 npm test
@@ -107,6 +142,15 @@ $env:SNKRS_LIVE_AI = '1'
 npx playwright test --config snkrs-frontend/playwright.config.ts --grep 'real optional AI' --project desktop
 Remove-Item Env:SNKRS_LIVE_AI
 ```
+
+### Local troubleshooting
+
+| Symptom                            | What to do                                                                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Port 5186 is already in use        | Open the existing app first. Stop its dev or preview process before starting another; the port is deliberately fixed.                  |
+| Optional AI cannot load            | Keep using immediate catalog matching. Check internet access and whether model-host downloads are blocked, then retry the opt-in mode. |
+| Saved items differ between URLs    | Browser storage belongs to an origin. Use the same hostname and port; `localhost` and `127.0.0.1` have separate storage.               |
+| Browser storage is blocked or full | The app warns and keeps usable in-memory state. Allow storage if you want it to survive a refresh.                                     |
 
 ## Static hosting
 
