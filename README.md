@@ -6,7 +6,7 @@ A sneaker-store portfolio built around a complete shopping experience and a priv
 
 **React 18 · TypeScript · Vite · Transformers.js · Web Workers · Vitest · Playwright**
 
-[Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
+[Live demo](https://alfonza-snkrs.web.app) · [Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
 
 The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime.
 
@@ -175,11 +175,11 @@ Run the existing browser checks against a deployment:
 
 ```powershell
 $env:SNKRS_BASE_URL = 'https://alfonza-snkrs.web.app'
-npm run test:e2e
+npm run test:e2e -- --workers=1
 Remove-Item Env:SNKRS_BASE_URL
 ```
 
-These tests only change their isolated browser's demo data. Set `SNKRS_LIVE_AI=1` as documented above to include the model-download checks. For a rollback, use the Hosting release history in the [Firebase console](https://console.firebase.google.com/project/alfonza-snkrs/hosting).
+These tests only change their isolated browser's demo data. A single worker keeps live-site traffic and simultaneous model downloads modest. Set `SNKRS_LIVE_AI=1` as documented above to include the model-download checks. For a rollback, use the Hosting release history in the [Firebase console](https://console.firebase.google.com/project/alfonza-snkrs/hosting).
 
 ### Other static hosts
 
