@@ -1,49 +1,130 @@
-<h1 align="center">SNKRS eCommerce Website - Proof of Concept</h1> <p align="center">
-  <a href="http://snkrs-official-ui.s3-website-us-east-1.amazonaws.com/">Live Demo</a>
-</p>
+# SNKRS / Build your rotation
 
-<p align="center">
-  <a href="http://snkrs-official-ui.s3-website-us-east-1.amazonaws.com/">
-    <img src="https://alfonzasportfolio.s3.amazonaws.com/assets/SNKRSPhoto.png" alt="SNKRS Website Screenshot" width="700" />
-  </a>
-</p>
+A sneaker-store portfolio built around a complete shopping experience and a private, optional AI stylist. **No database, backend, account, API key, or paid service is required.**
 
+The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime.
 
+## Run it
 
+Requires Node.js 22.12+ (Node 24 recommended).
 
-## Welcome to SNKRS!
+```powershell
+git clone https://github.com/alfonza1/Full-Stack-Ecommerce-Website.git
+cd Full-Stack-Ecommerce-Website
+git switch feat/sneaker-showcase
+npm ci
+npm run dev
+```
 
-SNKRS is a sleek and responsive proof of concept (PoC) clothing store built with a modern tech stack and cloud-based architecture. This platform is strictly a PoC and **does not support actual purchases**.
+Open **http://127.0.0.1:5186**. There is no environment file to configure. Run commands from the repository root; `npm start` also starts the storefront.
 
-## Overview
+```powershell
+npm run build
+npm run preview
+```
 
-SNKRS is an e-commerce clothing platform designed to offer a seamless shopping experience with products dynamically fetched from a robust API.
+The production site is written to `snkrs-frontend/dist`. Stop the development server before running preview because both deliberately use port 5186.
 
-### 🌟 Key Features:
+## Explore the demo
 
-- **Dynamic Product Fetching**: Real-time retrieval from an API connected to a MySQL database.
-- **Performance-Optimized Browsing**: Pagination for quick navigation and enhanced site performance.
-- **Fully Responsive Design**: Optimal viewing on all devices.
-- **Interactive Shopping Cart**: Simulates a real e-commerce experience.
-- **Advanced Product Filtering**: Allows users to find products easily.
+- **Curated catalog:** 16 real sneaker styles, local white-background retailer photos, source references, and illustrative prices and stock.
+- **Product discovery:** search, brand and silhouette filters, available sizes, budgets, sale filtering, and sorting. Filters are encoded in shareable URLs.
+- **Product details:** size selection, unavailable states, enlarged photography, materials, a size guide, and related pairs.
+- **Your rotation:** persistent favorites, JSON collection exports, and comparison of up to three pairs.
+- **Full shopping flow:** size-aware bag lines, quantity limits, `ROTATION10` discounts, delivery thresholds, explicit demo consent, confirmation, order history, and downloadable JSON receipts.
+- **Resilient browser state:** versioned, validated local storage; graceful corruption/quota handling; cross-tab synchronization; deliberate reset confirmation.
+- **Accessible UI:** native modal focus trapping, Escape dismissal, restored trigger focus, keyboard controls, status announcements, reduced-motion support, and responsive layouts.
 
-## 🛠️ Technical Stack
+All checkout interactions are simulated. No name, address, card, payment, email, or real purchase is collected. Sample orders remain in this browser.
 
-- **Frontend**: React
-- **Backend/API**: Spring Boot
-- **Database**: MySQL, Amazon RDS
-- **Serverless**: AWS Lambda
-- **API Management**: AWS API Gateway
-- **Resource Deployment**: AWS CloudFormation, SAM CLI
-- **Identity Management**: IAM
-- **Storage**: Amazon S3
+## The assistant: useful AI without a bill
 
-## ⚙️ Setup and Installation
+Open **Ask SNKRS** and try:
 
-Follow these steps to set up the project locally:
+> Everyday sneakers under $125
+>
+> Make it white, size 9
+>
+> Any brand, no budget
 
-### Clone the repository:
+The default mode uses deterministic catalog matching and works immediately. It remembers budget, size, brand, color, and style preferences during the conversation. Hard budget, brand, color, and size constraints are applied before ranking. Impossible requests produce a no-match response instead of silently relaxing constraints.
 
-```sh
-git clone https://github.com/your-username/Full-Stack-Ecommerce-Website.git
+Under **Free AI mode & privacy**, choose **Enable on-device AI** to load a quantized `Xenova/all-MiniLM-L6-v2` embedding model through Transformers.js. It computes semantic similarity between the request and product descriptions in a Web Worker using ONNX/WASM. No GPU is required. Model files and runtime total roughly 50-100 MB, depending on caching and runtime selection. The first use needs internet; subsequent loads can reuse the browser cache.
 
+This is **semantic recommendation AI, not a generative LLM**. Responses are assembled from catalog facts, so the assistant does not invent products, prices or stock. It is not an open-ended chatbot or a complete natural-language parser. Local matching remains available if the model is blocked, slow, cancelled, or unsupported. Messages are processed locally; the model hosts receive normal download requests, not conversation text. Conversations clear when the assistant closes.
+
+The model revision is pinned for reproducibility. The live inference test is opt-in so ordinary CI doesn't depend on a model host.
+
+## Engineering decisions worth discussing
+
+| Decision                                 | Why it matters                                                       | Trade-off                                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Bundled JSON catalog                     | A reviewable, reproducible demo without the retired database         | Catalog updates require a build; this is a curated replacement dataset, not a recovered database backup |
+| Hash routing + relative asset URLs       | Refreshable links work on static hosts and repository subpaths       | URLs include `#/`                                                                                       |
+| Integer cents                            | Discounts and totals avoid floating-point currency drift             | This demo supports USD only                                                                             |
+| One validated store                      | Bag, favorites, comparisons and orders share consistent state        | Browser storage is user-editable, origin-specific and not a secure order ledger                         |
+| Cross-tab storage events                 | A second tab sees updates without polling                            | Simultaneous writes use last-write-wins; no distributed transaction guarantee                           |
+| Worker-based embeddings                  | Real local inference without UI-thread model work or API spend       | Optional download and device-dependent inference time                                                   |
+| Rules before semantic ranking            | AI cannot override an explicit budget or unavailable size            | Unsupported language or negations may require structured filters                                        |
+| Lazy route chunks and local fonts/images | Small initial script and no catalog/image host dependency at runtime | First visits to lazy routes still need the static host; this is not an offline PWA                      |
+
+### Source map
+
+```text
+snkrs-frontend/
+  src/data/catalog.json       Curated catalog and photography provenance
+  src/lib/catalog.ts         Filtering, product lookup, sizing, currency
+  src/lib/store.ts           Persistence schema and cart/price rules
+  src/lib/assistant.ts       Preference extraction and grounded recommendations
+  src/state/ShopContext.tsx  Shared state, cross-tab updates, checkout
+  src/workers/               Optional on-device semantic inference
+  src/components/            Navigation, cards, dialog, assistant
+  src/pages/                 Storefront and shopping flows
+  src/style.css              Responsive visual system
+  tests/                     Desktop/mobile browser and accessibility checks
+  public/images/             Bundled retailer product photography
+snkrs-backend/                Original Spring Boot implementation (inactive)
+```
+
+Change demo pricing, sizes, tags and product copy in `catalog.json`. Prices are **integer cents**. Keep product IDs stable to preserve browser collections. The policy constants in `src/lib/store.ts` control quantity limits, comparison capacity, retained orders, discount rate, shipping charge and free-shipping threshold. Recommendation weights and result count live in `src/lib/assistant.ts`. The optional model and its revision live in `src/workers/stylist.worker.ts`.
+
+## Validation
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite starts the production preview automatically when port 5186 is free. Stop the dev server first if you specifically want to test the build. It covers desktop and mobile checkout, persistence, corrupt/blocked storage, cross-tab updates, search/filter URLs, image loads, no-result screens, comparison limits, assistant constraints, failed model downloads, reset confirmation and automated WCAG A/AA checks.
+
+To verify a real model download and inference:
+
+```powershell
+$env:SNKRS_LIVE_AI = '1'
+npx playwright test --config snkrs-frontend/playwright.config.ts --grep 'real optional AI' --project desktop
+Remove-Item Env:SNKRS_LIVE_AI
+```
+
+## Static hosting
+
+Build with `npm ci` and `npm run build`, then publish **`snkrs-frontend/dist`** to a static host. Serve over HTTPS. No application server, database provisioning, secrets, or history-rewrite rule is required. GitHub Pages can host this repository as a project site because assets use relative paths and routes use hashes.
+
+After this branch is merged into the default branch and Pages is configured to use GitHub Actions, the included manual Pages workflow builds and publishes only when explicitly dispatched. The CI workflow only validates changes; a feature-branch push does not deploy the store. The old AWS demo URL is retired and is not used by this version.
+
+## Resume / interview talking points
+
+- Modernized a React/Spring Boot ecommerce prototype into a self-contained TypeScript showcase, replacing a retired cloud dependency with a typed JSON catalog and validated browser persistence.
+- Implemented private, worker-based semantic product recommendations with Transformers.js, explicit shopping constraints, catalog-grounded explanations, and deterministic fallback behavior.
+- Built and tested an end-to-end commerce flow with size-aware cart state, integer-cent totals, simulated checkout, cross-tab synchronization, and downloadable order receipts.
+- Added production-build browser tests at desktop/mobile sizes and automated accessibility checks, covering persistence failures and AI download failures as well as successful shopping flows.
+
+These describe what the code implements; they do not imply production customers, revenue, measured conversion uplift, or enterprise-scale performance.
+
+## Credits
+
+Product photography is from sneaker retail/reference listings; every catalog record includes `imageSource` and `sourceUrl`. See [image credits](docs/image-credits.md). Product photos and brand names remain the property of their respective owners. This independent noncommercial portfolio demo is not affiliated with Nike, StockX, or other featured brands. The source references do not grant a commercial image license.
+
+Fonts: DM Sans and Barlow Condensed (SIL Open Font License), bundled via Fontsource. Icons: Lucide (ISC). Optional model: [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2), Apache-2.0. Inference: [Transformers.js](https://huggingface.co/docs/transformers.js/), Apache-2.0.
