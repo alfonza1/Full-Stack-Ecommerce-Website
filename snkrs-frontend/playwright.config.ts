@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const deployedBaseURL = process.env.SNKRS_BASE_URL;
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -8,7 +10,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:5186',
+    baseURL: deployedBaseURL || 'http://127.0.0.1:5186',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -19,9 +21,11 @@ export default defineConfig({
     },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
-  webServer: {
-    command: 'npm run preview',
-    url: 'http://127.0.0.1:5186',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: deployedBaseURL
+    ? undefined
+    : {
+        command: 'npm run preview',
+        url: 'http://127.0.0.1:5186',
+        reuseExistingServer: !process.env.CI,
+      },
 });

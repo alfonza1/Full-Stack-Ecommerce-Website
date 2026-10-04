@@ -154,6 +154,35 @@ Remove-Item Env:SNKRS_LIVE_AI
 
 ## Static hosting
 
+### Firebase Hosting
+
+The Firebase project and Hosting site are **`alfonza-snkrs`**. The public site is [alfonza-snkrs.web.app](https://alfonza-snkrs.web.app). Only the frontend build is uploaded; the repository, Java backend, tests, and source files are not published by Hosting.
+
+From the repository root, with Firebase CLI installed and signed into an account that has project access:
+
+```powershell
+npm ci
+npm run typecheck
+npm test
+firebase deploy --only hosting --project alfonza-snkrs
+```
+
+The Hosting predeploy hook builds fresh output automatically. `firebase.json` pins the site, serves `snkrs-frontend/dist`, revalidates the entry HTML, and caches content-hashed assets for one year. Catalog photos use a one-day cache. Hash routes need no rewrite, and missing files return real 404 responses.
+
+This is classic **Firebase Hosting**, with no App Hosting, Cloud Functions, database, Firebase client SDK, or linked billing account needed. The project uses the Spark plan. Its [no-cost Hosting quotas](https://firebase.google.com/docs/hosting/usage-quotas-pricing) apply; exceeding the transfer allowance can temporarily disable the site instead of generating an automatic paid overage. Optional model downloads come from their public model/runtime hosts.
+
+Run the existing browser checks against a deployment:
+
+```powershell
+$env:SNKRS_BASE_URL = 'https://alfonza-snkrs.web.app'
+npm run test:e2e
+Remove-Item Env:SNKRS_BASE_URL
+```
+
+These tests only change their isolated browser's demo data. Set `SNKRS_LIVE_AI=1` as documented above to include the model-download checks. For a rollback, use the Hosting release history in the [Firebase console](https://console.firebase.google.com/project/alfonza-snkrs/hosting).
+
+### Other static hosts
+
 Build with `npm ci` and `npm run build`, then publish **`snkrs-frontend/dist`** to a static host. Serve over HTTPS. No application server, database provisioning, secrets, or history-rewrite rule is required. GitHub Pages can host this repository as a project site because assets use relative paths and routes use hashes.
 
 After this branch is merged into the default branch and Pages is configured to use GitHub Actions, the included manual Pages workflow builds and publishes only when explicitly dispatched. The CI workflow only validates changes; a feature-branch push does not deploy the store. The old AWS demo URL is retired and is not used by this version.
