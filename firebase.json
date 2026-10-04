@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "snkrs-alfonzadev",
+    "site": "snkrs-demo",
     "public": "snkrs-frontend/dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/*.map"],
     "predeploy": ["npm run build"],
