@@ -8,7 +8,7 @@ A sneaker-store portfolio built around a complete shopping experience and a priv
 
 [Live demo](https://snkrs-demo.web.app) · [Quick start](#run-it) · [Demo walkthrough](#a-two-minute-reviewer-walkthrough) · [Architecture](#how-the-pieces-fit) · [AI and privacy](#the-assistant-useful-ai-without-a-bill) · [Validation](#validation)
 
-The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime.
+The original React + Spring Boot + AWS project now runs as a static React/TypeScript application. The retired API is no longer called. The original Java backend is retained in `snkrs-backend/` for historical context and is not part of the demo runtime. To run it yourself, set `DB_USERNAME` and `DB_PASSWORD` for a local MariaDB database named `sneakers_db`.
 
 ## Run it
 
